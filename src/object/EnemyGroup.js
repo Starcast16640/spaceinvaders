@@ -1,0 +1,57 @@
+import Phaser from "phaser";
+import Enemy from "./Enemy";
+
+export default class EnemyGroup extends Phaser.GameObjects.Group {
+  constructor(scene, groupSize, radius) {
+    super(scene, {
+      classType: Enemy,
+      maxSize: groupSize,
+      runChildUpdate: true,
+    });
+
+    this.radius = radius;
+  }
+
+  start() {
+    this.scene.time.addEvent({
+      delay: 2000,
+      loop: true,
+      callback: () => this.tick(),
+    });
+  }
+
+  tick() {
+    const numberToCreate = Math.floor(Math.random() * 5) + 2;
+    for (let i = 0; i < numberToCreate; i++) {
+      const enemy = this.get();
+      if (enemy) {
+        enemy.setActive(true).setVisible(true);
+        enemy.setRadius(this.radius);
+        const minX = this.radius;
+        const maxX = this.scene.scale.width - this.radius;
+        const randomX = minX + Math.random() * (maxX - minX);
+        enemy.setPosition(randomX, 50);
+        enemy.setFillStyle(Math.random() * 0xffffff);
+        if (enemy.body) {
+          enemy.body.enable = true;
+          enemy.body.reset(enemy.x, enemy.y);
+        }
+      }
+    }
+    const enemies = [...this.getChildren()];
+    this.scene.tweens.add({
+      targets: enemies,
+      y: `+=${this.radius * 3}`,
+      duration: 1000,
+      ease: "Quadratic.InOut",
+      onComplete: () => {
+        const screenHeight = this.scene.scale.height;
+        enemies.forEach((enemy) => {
+          if (enemy.y > screenHeight) {
+            this.remove(enemy, true, true);
+          }
+        });
+      },
+    });
+  }
+}
