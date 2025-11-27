@@ -34,6 +34,7 @@ export default class EnemyGroup extends Phaser.GameObjects.Group {
         enemy.setFillStyle(Math.random() * 0xffffff);
         if (enemy.body) {
           enemy.body.enable = true;
+          enemy.body.setCircle(this.radius);
           enemy.body.reset(enemy.x, enemy.y);
         }
       }
