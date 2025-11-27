@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import Player from "../object/Player.js";
+import LaserGroup from "../object/LaserGroup.js";
 
 class Play extends Phaser.Scene {
   constructor() {
@@ -7,9 +8,14 @@ class Play extends Phaser.Scene {
   }
   create() {
     this.player = new Player(this);
+    this.laserGroup = new LaserGroup(this);
     this.keys = this.input.keyboard.addKeys({
       left: Phaser.Input.Keyboard.KeyCodes.LEFT,
       right: Phaser.Input.Keyboard.KeyCodes.RIGHT,
+    });
+    this.input.keyboard.on("keydown-SPACE", () => {
+      this.cameras.main.flash();
+      this.laserGroup.fire(this.player.x, this.player.y);
     });
   }
   update() {
