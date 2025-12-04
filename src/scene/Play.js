@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import Player from "../object/Player.js";
 import LaserGroup from "../object/LaserGroup.js";
 import EnemyGroup from "../object/EnemyGroup.js";
+import BonusGroup from "../object/BonusGroup.js"
 
 class Play extends Phaser.Scene {
   constructor() {
@@ -22,6 +23,15 @@ class Play extends Phaser.Scene {
     this.laserGroup = new LaserGroup(this);
     this.enemyGroup = new EnemyGroup(this, 60, 20);
     this.enemyGroup.start();
+    this.bonusGroup = new BonusGroup(this);
+    this.bonusGroup.start();
+    this.physics.add.overlap(
+        this.player,
+        this.bonusGroup,
+        this.catchBonus,
+        null,
+        this
+    );
     this.enemyGroup.on('enemy:bottomReached', () => {
         this.lives--;
 
@@ -71,6 +81,14 @@ class Play extends Phaser.Scene {
     this.score += 10;
     this.scoreText.setText('Score: ' + this.score);
   }
+    catchBonus(player, bonus) {
+        bonus.setVisible(false);
+        bonus.setActive(false);
+        bonus.body.enable = false;
+        this.score += 50;
+        this.scoreText.setText('Score: ' + this.score);
+    }
 }
+
 
 export default Play;
