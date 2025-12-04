@@ -8,10 +8,38 @@ class Play extends Phaser.Scene {
     super("Space Invaders");
   }
   create() {
+    this.score = 0;
+    this.lives = 3;
+    this.scoreText = this.add.text(16, 16, 'Score: 0', {
+        fontSize: '32px',
+        fill: '#fff'
+    });
+    this.livesText = this.add.text(this.scale.width - 16, 16, 'Vies: 3', {
+        fontSize: '32px',
+        fill: '#ff0000'
+    }).setOrigin(1, 0);
     this.player = new Player(this);
     this.laserGroup = new LaserGroup(this);
     this.enemyGroup = new EnemyGroup(this, 60, 20);
     this.enemyGroup.start();
+    this.enemyGroup.on('enemy:bottomReached', () => {
+        this.lives--;
+
+        if (this.lives > 0) {
+            this.livesText.setText('Vies: ' + this.lives);
+        } else {
+            this.lives = 0;
+            this.livesText.setText('Vies: 0');
+
+            this.physics.pause();
+            this.enemyGroup.stop();
+            this.add.text(this.scale.width / 2, this.scale.height / 2, 'GAME OVER', {
+                fontSize: '64px',
+                fill: '#fff',
+                backgroundColor: '#000'
+            }).setOrigin(0.5);
+        }
+    });
     this.physics.add.overlap(
       this.laserGroup,
       this.enemyGroup,
@@ -29,15 +57,19 @@ class Play extends Phaser.Scene {
     });
   }
   update() {
-    if (this.keys.left.isDown) {
-      this.player.moveLeft();
-    } else if (this.keys.right.isDown) {
-      this.player.moveRight();
-    }
+      if (!this.physics.world.isPaused) {
+          if (this.keys.left.isDown) {
+              this.player.moveLeft();
+          } else if (this.keys.right.isDown) {
+              this.player.moveRight();
+          }
+      }
   }
   hitEnemy(laser, enemy) {
     this.laserGroup.remove(laser, true, true);
     this.enemyGroup.remove(enemy, true, true);
+    this.score += 10;
+    this.scoreText.setText('Score: ' + this.score);
   }
 }
 

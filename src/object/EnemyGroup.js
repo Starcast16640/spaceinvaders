@@ -10,14 +10,21 @@ export default class EnemyGroup extends Phaser.GameObjects.Group {
     });
 
     this.radius = radius;
+    this.timer = null;
   }
 
   start() {
-    this.scene.time.addEvent({
+    this.timer =this.scene.time.addEvent({
       delay: 2000,
       loop: true,
       callback: () => this.tick(),
     });
+  }
+  stop() {
+      if (this.timer) {
+          this.timer.remove();
+          this.timer = null;
+      }
   }
 
   tick() {
@@ -48,8 +55,9 @@ export default class EnemyGroup extends Phaser.GameObjects.Group {
       onComplete: () => {
         const screenHeight = this.scene.scale.height;
         enemies.forEach((enemy) => {
-          if (enemy.y > screenHeight) {
+            if (enemy.y > screenHeight) {
             this.remove(enemy, true, true);
+            this.emit("enemy:bottomReached");
           }
         });
       },
